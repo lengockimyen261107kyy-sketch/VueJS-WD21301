@@ -68,7 +68,11 @@ const onSubmit = async () => {
       // Thời hạn cookie 3 ngày
       const expires3d = 60 * 60 * 24 * 3;
 
-      const cookies = new Cookies(null, {path: '/', maxAge: expires3d})
+      const cookies = new Cookies(null, {
+        path: '/', 
+        maxAge: expires3d,
+        secure: true
+      })
 
       cookies.set('USER_ID', user.id);
       cookies.set('USER_ROLE', user.role);
