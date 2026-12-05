@@ -54,8 +54,70 @@ onMounted(()=>{
 });
 
 
-const addToCart = (id) => {
+const addToCart = async (id) => {
+  // Thêm 1 sản phẩm vào giỏ 
+  // Khi thêm sản phẩm vào giỏ hàng
+  // - Kiểm tra sản phẩm có được active không?
+  // - Kiểm tra sản phẩm cần thêm có trong giỏ hàng hiện tại không?
+  //    - Nếu có -> tăng số lượng lên 1 đv và so sánh với số lượng 
+  //    hiện tại của sản phẩm có khả dụng không?
+  //    - Nếu không có -> so sánh với số lượng hiện tại của sản 
+  //    phẩm có khả dụng không?
+  // - Thực hiện cập nhật vào mảng cart lưu ở session theo cấu trúc
+  // {id: ${id}, quantity: ${quantity}}
 
+  try{
+    const resProduct = await axios({
+      method: 'GET',
+      url: `http://localhost:3000/products/${id}`
+    });
+    if(resProduct.data == null){
+      alert("Sản phẩm không tồn tại");
+      return;
+    }
+    if(resProduct.data.status != "ACTIVE"){
+      alert("Sản phẩm đã ngừng bán");
+      return;
+    }
+    let prodCart = null;
+    for(let cart of cartSession.value){
+      // Kiểm tra sản phẩm có trong giỏ hàng hay không?
+      // Nếu tìm thấy gán giá trị cho prodCart
+      // nếu tìm không thấy thì duyệt hết mảng
+      if(cart.id == id){
+        prodCart = cart;
+        break;
+      }
+    }
+    let quantity = 0;
+    // Không có trong giỏ hàng
+    if(prodCart == null){
+      quantity = 1
+    }else{
+      quantity = prodCart.quantity + 1;
+    }
+    // Số lượng muốn thêm vào giỏ hàng lớn hơn số lượng ở kho
+    if(quantity > resProduct.data.quantity){
+      alert("Số lượng sản phẩm không đủ");
+      return;
+    }
+
+    // Nếu sản phẩm có trong giỏ hàng thì cập nhật số lương
+    if(prodCart != null){
+      cartSession.value = cartSession.value.map(item=>{
+        return item.id == id ? {id: id, quantity: quantity} : item
+      });
+    }else{
+      // Sản phẩm không có trong giỏ hàng
+      cartSession.value = [
+        ...cartSession.value,
+        {id: id, quantity: quantity}
+      ]
+    }
+  }catch(e){
+    console.error(e);
+    alert("Có lỗi khi thêm sản phẩm vào giỏ hàng.");
+  }
 }
 </script>
 

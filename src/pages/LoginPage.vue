@@ -70,9 +70,10 @@ const onSubmit = async () => {
 
       const cookies = new Cookies(null, {
         path: '/', 
-        maxAge: expires3d,
-        secure: true
-      })
+        maxAge: expires3d
+      });
+
+      // http://localhost:5173
 
       cookies.set('USER_ID', user.id);
       cookies.set('USER_ROLE', user.role);
